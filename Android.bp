@@ -111,6 +111,9 @@ cc_library_static {
                 "common/armv8",
                 "decoder/arm",
             ],
+            extra_include_dir_deps: [
+                "common/armv8/impeg2_neon_macros.s",
+            ],
 
             srcs: [
                 "common/arm/ideint_function_selector.c",
