@@ -668,7 +668,9 @@ void impeg2d_fill_mem_rec(impeg2d_fill_mem_rec_ip_t *ps_ip,
 
     ps_mem_rec->u4_mem_alignment = 128;
     ps_mem_rec->e_mem_type       = IV_EXTERNAL_CACHEABLE_PERSISTENT_MEM;
-    ps_mem_rec->u4_mem_size      = MAX_BITSTREAM_BUFFER_SIZE + MIN_BUFFER_BYTES_AT_EOS;
+    ps_mem_rec->u4_mem_size      = MAX_BITSTREAM_BUFFER_SIZE +
+                                   MIN_BUFFER_BYTES_AT_EOS +
+                                   MAX_BITSTREAM_SIZE_PER_MB;
     ps_mem_rec++;
     u1_no_rec++;
 
@@ -2056,6 +2058,7 @@ IV_API_CALL_STATUS_T impeg2d_api_init(iv_obj_t *ps_dechdl,
     ps_dec_state = ps_dec_state_multi_core->ps_dec_state[0];
 
     ps_dec_state->pu1_input_buffer = ps_mem_rec->pv_base;
+    memset(ps_dec_state->pu1_input_buffer, 0, ps_mem_rec->u4_mem_size);
     u4_num_mem_rec++;
     ps_mem_rec++;
 

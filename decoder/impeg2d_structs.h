@@ -41,7 +41,8 @@ Because of temporal dependency in deinterlacer one additional buffer is also nee
 
 #define MAX_BITSTREAM_BUFFER_SIZE       (MAX_WIDTH * MAX_HEIGHT * 3 / 2)
 #define MIN_BUFFER_BYTES_AT_EOS 8
-
+/* Maximum size of bitstream per macroblock */
+#define MAX_BITSTREAM_SIZE_PER_MB       (16 * 16 * 3)
 /* Flag to signal that buffer is held by deinterlacing */
 #define MPEG2_BUF_MGR_DEINT (BUF_MGR_DISP << 1)
 
