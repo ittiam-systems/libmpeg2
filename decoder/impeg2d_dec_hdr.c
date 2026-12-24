@@ -786,22 +786,24 @@ IMPEG2D_ERROR_CODES_T impeg2d_dec_pic_coding_ext(dec_state_t *ps_dec)
     impeg2d_bit_stream_get(ps_stream,4);
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    /* f_code values 10-15 are reserved; accepting them also overflows
+       the WORD16 motion-vector range arithmetic in impeg2d_dec_1mv. */
+    if(u4_val == 0 || u4_val > 9)
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[0][0]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || u4_val > 9)
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[0][1]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || u4_val > 9)
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[1][0]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || u4_val > 9)
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[1][1]             = u4_val;
 
