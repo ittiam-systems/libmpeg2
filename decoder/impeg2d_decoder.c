@@ -156,10 +156,18 @@ void impeg2d_dec_hdr(void *pv_dec,impeg2d_video_decode_ip_t *ps_ip,
         }
         ps_op->s_ivd_video_decode_op_t.u4_frame_decoded_flag = 0;
 
-        /* Set the stride */
-        if (ps_dec->u4_frm_buf_stride < ps_dec->u2_horizontal_size)
+        /* Set the stride.  It must cover the even-rounded width: the
+         * YUV422ILE conversion writes ((width + 1) >> 1) 32-bit pixels
+         * per row and derives its row offset from (stride >> 1), so a
+         * stride equal to an odd width underflows that offset.  The
+         * same rounding keeps the reported chroma stride
+         * ((stride + 1) >> 1) equal to the stride the 420P copy uses
+         * (stride >> 1). */
+        if (ps_dec->u4_frm_buf_stride <
+            (UWORD32)(((ps_dec->u2_horizontal_size + 1) >> 1) << 1))
         {
-            ps_dec->u4_frm_buf_stride = ps_dec->u2_horizontal_size;
+            ps_dec->u4_frm_buf_stride =
+                ((ps_dec->u2_horizontal_size + 1) >> 1) << 1;
         }
         /* MOD */
         ps_dec->u2_header_done = 1;

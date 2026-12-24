@@ -85,7 +85,14 @@ void impeg2d_format_convert(dec_state_t *ps_dec,
         UWORD32 u2_stride_yuv422i;
 
 
-        pv_yuv422i          = (UWORD8 *)ps_disp_frm_buf->pv_y_buf + ((ps_dec->u2_vertical_size)*(ps_dec->u4_frm_buf_stride));
+        /* The interleaved output occupies the whole output buffer
+         * (2 * stride bytes per row, as reported by
+         * impeg2d_get_outbuf_size), starting at the first row this
+         * call converts.  It previously started a full luma plane
+         * into the buffer, writing past the end of a buffer sized
+         * as the API reports. */
+        pv_yuv422i          = (UWORD8 *)ps_disp_frm_buf->pv_y_buf +
+                              (u4_start_row * ps_dec->u4_frm_buf_stride * 2);
         u2_height           = u4_num_rows;
         u2_width            = ps_dec->u2_horizontal_size;
         u2_stride_y         = ps_dec->u2_frame_width;
