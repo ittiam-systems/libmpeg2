@@ -89,6 +89,8 @@ void impeg2d_dec_i_mb_params(dec_state_t *ps_dec)
 
             ps_dec->u2_mb_x = i4_mb_add_inc - 1;
             ps_dec->u2_mb_x = MIN(ps_dec->u2_mb_x, (ps_dec->u2_num_horiz_mb - 1));
+            ps_dec->u2_num_mbs_left = ((ps_dec->u2_num_vert_mb - ps_dec->u2_mb_y)
+                            * ps_dec->u2_num_horiz_mb) - ps_dec->u2_mb_x;
     }
 
     /*-----------------------------------------------------------------------*/
