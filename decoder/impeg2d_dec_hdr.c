@@ -19,7 +19,16 @@
 */
 #include <string.h>
 #ifdef __ANDROID__
+#if defined(__has_include)
+#if __has_include(<log/log.h>)
+#define IMPEG2D_HAS_LOG_H 1
+#endif
+#endif
+#ifdef IMPEG2D_HAS_LOG_H
+#include <log/log.h>
+#else
 #include <android/log.h>
+#endif
 #endif
 #include "iv_datatypedef.h"
 #include "iv.h"
@@ -43,11 +52,11 @@
 #include "impeg2d_pic_proc.h"
 #include "impeg2d_deinterlace.h"
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(IMPEG2D_HAS_LOG_H)
 #ifndef ALOGE
 #define ALOGE(...) ((void)__android_log_print(ANDROID_LOG_ERROR, NULL, __VA_ARGS__))
 #endif
-inline int android_errorWriteLog(int tag, const char* subTag) {
+static int android_errorWriteLog(int tag, const char* subTag) {
     ALOGE("android_errorWriteLog(%x, %s)", tag, subTag);
     return 0;
 }
