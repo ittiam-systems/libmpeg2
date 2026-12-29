@@ -786,22 +786,29 @@ IMPEG2D_ERROR_CODES_T impeg2d_dec_pic_coding_ext(dec_state_t *ps_dec)
     impeg2d_bit_stream_get(ps_stream,4);
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    /* f_code 0 is forbidden and 10-14 are reserved. 15 marks an unused
+       direction (e.g. both directions in an I picture, backward in a
+       P picture) and is checked against the picture type below, once
+       concealment_motion_vectors has been read. Accepting a reserved
+       value for a used direction overflows the WORD16 motion-vector
+       range arithmetic in impeg2d_dec_1mv (range truncates to -32768
+       at f_code 11 and to 0 at f_code 13-15). */
+    if(u4_val == 0 || (u4_val > 9 && u4_val != 15))
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[0][0]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || (u4_val > 9 && u4_val != 15))
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[0][1]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || (u4_val > 9 && u4_val != 15))
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[1][0]             = u4_val;
 
     u4_val = impeg2d_bit_stream_get(ps_stream,4);
-    if(u4_val == 0)
+    if(u4_val == 0 || (u4_val > 9 && u4_val != 15))
         return IMPEG2D_UNKNOWN_ERROR;
     ps_dec->au2_f_code[1][1]             = u4_val;
 
@@ -815,6 +822,17 @@ IMPEG2D_ERROR_CODES_T impeg2d_dec_pic_coding_ext(dec_state_t *ps_dec)
     ps_dec->u2_top_field_first              = impeg2d_bit_stream_get_bit(ps_stream);
     ps_dec->u2_frame_pred_frame_dct         = impeg2d_bit_stream_get_bit(ps_stream);
     ps_dec->u2_concealment_motion_vectors   = impeg2d_bit_stream_get_bit(ps_stream);
+    /* 15 is only valid for a direction this picture does not use:
+       forward is used by P/B pictures and by concealment motion
+       vectors in I pictures, backward only by B pictures. */
+    if(((ps_dec->e_pic_type == P_PIC || ps_dec->e_pic_type == B_PIC ||
+         ps_dec->u2_concealment_motion_vectors) &&
+        (ps_dec->au2_f_code[0][0] == 15 || ps_dec->au2_f_code[0][1] == 15)) ||
+       (ps_dec->e_pic_type == B_PIC &&
+        (ps_dec->au2_f_code[1][0] == 15 || ps_dec->au2_f_code[1][1] == 15)))
+    {
+        return IMPEG2D_UNKNOWN_ERROR;
+    }
     ps_dec->u2_q_scale_type                 = impeg2d_bit_stream_get_bit(ps_stream);
     ps_dec->u2_intra_vlc_format             = impeg2d_bit_stream_get_bit(ps_stream);
     ps_dec->u2_alternate_scan               = impeg2d_bit_stream_get_bit(ps_stream);
