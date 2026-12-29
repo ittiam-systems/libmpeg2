@@ -134,16 +134,10 @@ else()
 
   include_directories(${MPEG2_ROOT}/common/x86)
   include_directories(${MPEG2_ROOT}/decoder/x86)
-  set(LIBMPEG2DEC_C_FLAGS "${LIBMPEG2DEC_X86_C_FLAGS}")
 
 endif()
 
-include_directories(${LIBMPEG2DEC_INCLUDES})
-
 add_library(libmpeg2dec ${LIBMPEG2DEC_SRCS})
-
-set_target_properties(libmpeg2dec
-                      PROPERTIES COMPILE_FLAGS "${LIBMPEG2DEC_C_FLAGS}")
 
 libmpeg2_add_executable(mpeg2dec libmpeg2dec SOURCES ${MPEG2_ROOT}/examples/decoder/main.c)
 target_compile_definitions(mpeg2dec PRIVATE PROFILE_ENABLE MD5_DISABLE)

@@ -13,8 +13,15 @@ endif()
 
 if(ANDROID_ABI MATCHES "^armeabi")
   set(SYSTEM_PROCESSOR aarch32)
-else()
+elseif(ANDROID_ABI STREQUAL "arm64-v8a")
   set(SYSTEM_PROCESSOR aarch64)
+elseif(ANDROID_ABI STREQUAL "x86")
+  set(SYSTEM_PROCESSOR x86)
+elseif(ANDROID_ABI STREQUAL "x86_64")
+  set(SYSTEM_PROCESSOR x86_64)
+else()
+  message(FATAL_ERROR "Unsupported ANDROID_ABI: ${ANDROID_ABI}")
+  return()
 endif()
 
 # Toolchain files don't have access to cached variables:
