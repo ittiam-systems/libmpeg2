@@ -35,7 +35,7 @@ endfunction()
 function(libmpeg2_add_definitions)
   if("${SYSTEM_NAME}" STREQUAL "Darwin")
     if(${SYSTEM_PROCESSOR} STREQUAL "arm64")
-      add_definitions(-DARMV8 -DDARWIN -DDEFAULT_ARCH_ARMV8_GENERIC -DMULTICORE)
+      add_definitions(-DARMV8 -DDARWIN -DDEFAULT_ARCH=D_ARCH_ARMV8_GENERIC -DMULTICORE)
     else()
       add_definitions(-DX86 -DDARWIN -DDISABLE_AVX2
                       -DDEFAULT_ARCH=D_ARCH_X86_GENERIC -DMULTICORE)
