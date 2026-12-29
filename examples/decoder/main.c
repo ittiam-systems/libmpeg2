@@ -3035,7 +3035,7 @@ int main(WORD32 argc, CHAR *argv[])
                     break;
                 }
                 else if (IVD_DISP_FRM_ZERO_OP_BUF_SIZE ==
-                                (IMPEG2D_ERROR_CODES_T)s_video_decode_op.u4_error_code)
+                                (IVD_ERROR_CODES_T)s_video_decode_op.u4_error_code)
                 {
                     printf("Output buffer is not large enough!\n");
                     break;
