@@ -1,0 +1,62 @@
+package {
+    // Inherit applicable licenses from root
+    default_applicable_licenses: ["external_libmpeg2_license"],
+}
+
+// Decoder Test Helper Library
+cc_library_static {
+    name: "libmpeg2_dec_helper",
+    host_supported: false,
+    srcs: [
+        "decoder/DecHelper.cpp",
+    ],
+    export_include_dirs: ["decoder"],
+    static_libs: [
+        "libmpeg2dec",
+        "libmpeg2_tests_common",
+        "libgtest",
+        "libgmock",
+    ],
+    shared_libs: [
+        "libcrypto",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
+
+cc_test {
+    name: "Mpeg2Test",
+    gtest: true,
+    host_supported: false,
+    test_suites: ["device-tests"],
+
+    srcs: [
+        "decoder/DecTests.cpp",
+    ],
+
+    static_libs: [
+        "libmpeg2dec",
+        "libmpeg2_dec_helper",
+        "libmpeg2_tests_common",
+    ],
+
+    shared_libs: [
+        "libcrypto",
+        "liblog",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+
+    sanitize: {
+        misc_undefined: [
+            "signed-integer-overflow",
+            "unsigned-integer-overflow",
+        ],
+        //cfi: true,
+    },
+}

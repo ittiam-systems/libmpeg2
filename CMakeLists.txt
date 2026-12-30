@@ -15,6 +15,11 @@ endif()
 
 set(MPEG2_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 set(MPEG2_CONFIG_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+option(ENABLE_TESTS "Enables gtest based unit tests" ON)
+
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
 
 if("${MPEG2_ROOT}" STREQUAL "${MPEG2_CONFIG_DIR}")
   message(
@@ -38,11 +43,23 @@ if("${SYSTEM_NAME}" STREQUAL "Android")
 endif()
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Threads REQUIRED)
 set(CMAKE_STATIC_LIBRARY_PREFIX "")
 
+if(${CMAKE_CROSSCOMPILING})
+  set(THREADS_PTHREAD_ARG
+      "2"
+      CACHE STRING
+            "Refer https://gitlab.kitware.com/cmake/cmake/-/issues/16920" FORCE)
+endif()
+
 include("${MPEG2_ROOT}/cmake/utils.cmake")
 libmpeg2_add_compile_options()
+if(${ENABLE_TESTS})
+  libmpeg2_add_gtest()
+endif()
 libmpeg2_add_definitions()
 libmpeg2_set_link_libraries()
 
@@ -144,4 +161,8 @@ target_compile_definitions(mpeg2dec PRIVATE PROFILE_ENABLE MD5_DISABLE)
 
 if(NOT "${SYSTEM_NAME}" STREQUAL "Darwin")
   libmpeg2_add_fuzzer(mpeg2_dec_fuzzer libmpeg2dec SOURCES ${MPEG2_ROOT}/fuzzer/mpeg2_dec_fuzzer.cpp)
+endif()
+
+if(${ENABLE_TESTS})
+  include("${MPEG2_ROOT}/tests/common/common.cmake")
 endif()
