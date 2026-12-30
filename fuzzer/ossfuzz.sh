@@ -30,7 +30,7 @@ rm -rf ${build_dir}
 mkdir -p ${build_dir}
 pushd ${build_dir}
 
-cmake $SRC/libmpeg2
+cmake $SRC/libmpeg2 -DENABLE_TESTS=0
 make -j$(nproc) mpeg2_dec_fuzzer
 cp ${build_dir}/mpeg2_dec_fuzzer $OUT/
 popd

@@ -1,4 +1,7 @@
 {
+    "postsubmit": [
+        { "name": "Mpeg2Test" }
+    ],
     "presubmit": [
         {
           "name": "MctsMediaV2TestCases",
