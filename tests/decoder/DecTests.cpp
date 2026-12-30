@@ -88,7 +88,7 @@ static const std::vector<DecodeStreamConfig> kDecodeStreams = {
 
 INSTANTIATE_TEST_SUITE_P(DecoderRegression, DecTestFixture,
                          ::testing::Combine(::testing::ValuesIn(kDecodeStreams),
-                                            ::testing::Values(1, 2, 3)));
+                                            ::testing::Values(1, 2, 3, 4)));
 
 }  // namespace test
 }  // namespace libmpeg2
