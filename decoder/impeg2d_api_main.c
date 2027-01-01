@@ -762,7 +762,8 @@ IV_API_CALL_STATUS_T impeg2d_api_get_version(iv_obj_t *ps_dechdl,
     VERSION(au1_version_string, CODEC_NAME, CODEC_RELEASE_TYPE, CODEC_RELEASE_VER,
             CODEC_VENDOR);
 
-    if((WORD32)ps_ip->s_ivd_ctl_getversioninfo_ip_t.u4_version_buffer_size <= 0)
+    if((NULL == ps_ip->s_ivd_ctl_getversioninfo_ip_t.pv_version_buffer) ||
+       ((WORD32)ps_ip->s_ivd_ctl_getversioninfo_ip_t.u4_version_buffer_size <= 0))
     {
         ps_op->s_ivd_ctl_getversioninfo_op_t.u4_error_code = IV_FAIL;
         return (IV_FAIL);
