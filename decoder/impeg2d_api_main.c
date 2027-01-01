@@ -117,8 +117,6 @@
 
 
 #define MIN_OUT_BUFS_420    3
-#define MIN_OUT_BUFS_422ILE 1
-#define MIN_OUT_BUFS_RGB565 1
 #define MIN_OUT_BUFS_420SP  2
 
 
@@ -1235,13 +1233,10 @@ IV_API_CALL_STATUS_T impeg2d_api_get_status(iv_obj_t *ps_dechdl,
     {
         ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_num_out_bufs     = MIN_OUT_BUFS_420;
     }
-    else if(ps_dec_state->i4_chromaFormat == IV_YUV_422ILE)
+    else if((ps_dec_state->i4_chromaFormat == IV_YUV_420SP_UV) ||
+            (ps_dec_state->i4_chromaFormat == IV_YUV_420SP_VU))
     {
-        ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_num_out_bufs     = MIN_OUT_BUFS_422ILE;
-    }
-    else if(ps_dec_state->i4_chromaFormat == IV_RGB_565)
-    {
-        ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_num_out_bufs = MIN_OUT_BUFS_RGB565;
+        ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_num_out_bufs     = MIN_OUT_BUFS_420SP;
     }
     else
     {
@@ -1272,11 +1267,6 @@ IV_API_CALL_STATUS_T impeg2d_api_get_status(iv_obj_t *ps_dechdl,
         ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[0] = (u4_stride * u4_height);
         ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[1] = (u4_stride * u4_height)>>1 ;
         ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[2] = 0;
-    }
-    else if(ps_dec_state->i4_chromaFormat == IV_YUV_422ILE)
-    {
-        ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[0] = (u4_stride * u4_height)*2;
-        ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[1] = ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_min_out_buf_size[2] = 0;
     }
 
     ps_ctl_dec_op->s_ivd_ctl_getstatus_op_t.u4_error_code = IV_SUCCESS;
@@ -1555,10 +1545,6 @@ UWORD32 impeg2d_get_outbuf_size(WORD32 pic_wd,UWORD32 pic_ht, WORD32 u1_chroma_f
     UWORD32 u4_min_num_out_bufs = 0;
     if(u1_chroma_format == IV_YUV_420P)
         u4_min_num_out_bufs = MIN_OUT_BUFS_420;
-    else if(u1_chroma_format == IV_YUV_422ILE)
-        u4_min_num_out_bufs = MIN_OUT_BUFS_422ILE;
-    else if(u1_chroma_format == IV_RGB_565)
-        u4_min_num_out_bufs = MIN_OUT_BUFS_RGB565;
     else if((u1_chroma_format == IV_YUV_420SP_UV)
                     || (u1_chroma_format == IV_YUV_420SP_VU))
         u4_min_num_out_bufs = MIN_OUT_BUFS_420SP;
@@ -1568,20 +1554,6 @@ UWORD32 impeg2d_get_outbuf_size(WORD32 pic_wd,UWORD32 pic_ht, WORD32 u1_chroma_f
         p_buf_size[0] = (pic_wd * pic_ht);
         p_buf_size[1] = ((pic_wd + 1) >> 1) * ((pic_ht + 1) >> 1);
         p_buf_size[2] = ((pic_wd + 1) >> 1) * ((pic_ht + 1) >> 1);
-    }
-    else if(u1_chroma_format == IV_YUV_422ILE)
-    {
-        p_buf_size[0] = (pic_wd * pic_ht)
-                        * 2;
-        p_buf_size[1] =
-                        p_buf_size[2] = 0;
-    }
-    else if(u1_chroma_format == IV_RGB_565)
-    {
-        p_buf_size[0] = (pic_wd * pic_ht)
-                        * 2;
-        p_buf_size[1] =
-                        p_buf_size[2] = 0;
     }
     else if((u1_chroma_format == IV_YUV_420SP_UV)
                     || (u1_chroma_format == IV_YUV_420SP_VU))
@@ -1978,16 +1950,6 @@ IV_API_CALL_STATUS_T impeg2d_api_init(iv_obj_t *ps_dechdl,
     }
 
     ps_dec_state = ps_dec_state_multi_core->ps_dec_state[0];
-
-    if((ps_dec_state->i4_chromaFormat  == IV_YUV_422ILE)
-        &&((ps_dec_state->u2_vertical_size & 0x1) != 0))
-    {
-        //printf("Error! Height should be multiple of 2 if Chroma format is 422ILE\n");
-        ps_dec_init_op->s_ivd_init_op_t.u4_error_code = IMPEG2D_INIT_CHROMA_FORMAT_HEIGHT_ERROR;
-        return(IV_FAIL);
-
-
-    }
 
     /* --------------------------------------------------------------------- */
 
@@ -2567,7 +2529,8 @@ IV_API_CALL_STATUS_T impeg2d_api_check_struct_sanity(iv_obj_t *ps_handle,
                 }
 
                 if((ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_420P) &&
-                    (ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_422ILE)&&(ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_420SP_UV)&&(ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_420SP_VU))
+                    (ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_420SP_UV) &&
+                    (ps_ip->s_ivd_init_ip_t.e_output_format != IV_YUV_420SP_VU))
                 {
                     ps_op->s_ivd_init_op_t.u4_error_code  |= 1 << IVD_UNSUPPORTEDPARAM;
                     ps_op->s_ivd_init_op_t.u4_error_code |= IVD_INIT_DEC_COL_FMT_NOT_SUPPORTED;
@@ -3489,12 +3452,6 @@ IV_API_CALL_STATUS_T impeg2d_api_entity(iv_obj_t *ps_dechdl,
                         ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_wd = (((ps_dec_state->u2_horizontal_size + 1) >> 1) << 1);
                         ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_strd = ps_dec_state->u4_frm_buf_stride;
                     break;
-                    case IV_YUV_422ILE:
-                        ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_wd = 0;
-                        ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_ht = 0;
-                        ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_v_wd = 0;
-                        ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_v_ht = 0;
-                    break;
                     default:
                     break;
                 }
@@ -3576,12 +3533,6 @@ IV_API_CALL_STATUS_T impeg2d_api_entity(iv_obj_t *ps_dechdl,
                 case IV_YUV_420SP_VU:
                     ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_wd = (((ps_dec_state->u2_horizontal_size + 1) >> 1) << 1);
                     ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_strd = ps_dec_state->u4_frm_buf_stride;
-                break;
-                case IV_YUV_422ILE:
-                    ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_wd = 0;
-                    ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_u_ht = 0;
-                    ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_v_wd = 0;
-                    ps_dec_op->s_ivd_video_decode_op_t.s_disp_frm_buf.u4_v_ht = 0;
                 break;
                 default:
                 break;

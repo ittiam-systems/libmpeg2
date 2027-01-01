@@ -93,7 +93,6 @@ void impeg2d_init_function_ptr_av8(void *pv_codec)
     dec->pf_fullx_fully_8x8                 = &impeg2_mc_fullx_fully_8x8_av8;
 
     dec->pf_copy_yuv420p_buf                = &impeg2_copy_frm_yuv420p;
-    dec->pf_fmt_conv_yuv420p_to_yuv422ile   = &impeg2_fmt_conv_yuv420p_to_yuv422ile;
     dec->pf_fmt_conv_yuv420p_to_yuv420sp_uv = &impeg2_fmt_conv_yuv420p_to_yuv420sp_uv_av8;
     dec->pf_fmt_conv_yuv420p_to_yuv420sp_vu = &impeg2_fmt_conv_yuv420p_to_yuv420sp_vu_av8;
 }

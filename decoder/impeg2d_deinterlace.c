@@ -240,13 +240,6 @@ WORD32 impeg2d_deinterlace(dec_state_t *ps_dec,
 
         pu1_dst_u = pu1_buf_u;
         pu1_dst_v = pu1_buf_v;
-
-        if((ps_dec->i4_chromaFormat != IV_YUV_420SP_UV) &&
-           (ps_dec->i4_chromaFormat != IV_YUV_420SP_VU))
-        {
-            pu1_dst_y = pu1_buf_y;
-        }
-
     }
     impeg2d_get_pic(&s_dst_frm, pu1_dst_y, pu1_dst_u, pu1_dst_v,
                     ps_dec->u2_horizontal_size, ps_dec->u2_vertical_size,

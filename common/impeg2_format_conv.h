@@ -93,17 +93,6 @@ typedef void pf_copy_yuv420p_buf_t(UWORD8 *pu1_src_y,
                                    UWORD32 u4_dst_stride_u,
                                    UWORD32 u4_dst_stride_v);
 
-typedef void pf_fmt_conv_yuv420p_to_yuv422ile_t(UWORD8 *pu1_y,
-                                                UWORD8 *pu1_u,
-                                                UWORD8 *pu1_v,
-                                                void *pv_yuv422i,
-                                                UWORD32 u4_width,
-                                                UWORD32 u4_height,
-                                                UWORD32 u4_stride_y,
-                                                UWORD32 u4_stride_u,
-                                                UWORD32 u4_stride_v,
-                                                UWORD32 u4_stride_yuv422i);
-
 typedef void pf_fmt_conv_yuv420p_to_yuv420sp_t(UWORD8 *pu1_y,
                                                UWORD8 *pu1_u,
                                                UWORD8 *pu1_v,
@@ -119,7 +108,6 @@ typedef void pf_fmt_conv_yuv420p_to_yuv420sp_t(UWORD8 *pu1_y,
                                                UWORD32 convert_uv_only);
 
 pf_copy_yuv420p_buf_t impeg2_copy_frm_yuv420p;
-pf_fmt_conv_yuv420p_to_yuv422ile_t impeg2_fmt_conv_yuv420p_to_yuv422ile;
 pf_fmt_conv_yuv420p_to_yuv420sp_t impeg2_fmt_conv_yuv420p_to_yuv420sp_vu;
 pf_fmt_conv_yuv420p_to_yuv420sp_t impeg2_fmt_conv_yuv420p_to_yuv420sp_uv;
 

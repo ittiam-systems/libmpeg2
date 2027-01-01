@@ -35,7 +35,7 @@ Because of temporal dependency in deinterlacer one additional buffer is also nee
 #define MIN_HEIGHT              16
 
 
-#define MAX_FRM_SIZE            (MAX_WIDTH * MAX_HEIGHT * 2)  /* Supports only 420P and 422ILE */
+#define MAX_FRM_SIZE            (MAX_WIDTH * MAX_HEIGHT * 2)  /* Supports 420P and 420SP */
 
 #define DEC_ORDER               0
 
@@ -155,7 +155,6 @@ typedef struct dec_state_struct_t
     pf_copy_mb_t     *pf_copy_mb;
 
     pf_copy_yuv420p_buf_t *pf_copy_yuv420p_buf;
-    pf_fmt_conv_yuv420p_to_yuv422ile_t *pf_fmt_conv_yuv420p_to_yuv422ile;
     pf_fmt_conv_yuv420p_to_yuv420sp_t  *pf_fmt_conv_yuv420p_to_yuv420sp_uv;
     pf_fmt_conv_yuv420p_to_yuv420sp_t  *pf_fmt_conv_yuv420p_to_yuv420sp_vu;
 
