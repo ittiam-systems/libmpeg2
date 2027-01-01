@@ -300,18 +300,6 @@ void Codec::allocFrame() {
       sizes[1] = ALIGN2(mWidth) * ALIGN2(mHeight) >> 1;
       num_bufs = 2;
       break;
-    case IV_YUV_422ILE:
-      sizes[0] = mWidth * mHeight * 2;
-      num_bufs = 1;
-      break;
-    case IV_RGB_565:
-      sizes[0] = mWidth * mHeight * 2;
-      num_bufs = 1;
-      break;
-    case IV_RGBA_8888:
-      sizes[0] = mWidth * mHeight * 4;
-      num_bufs = 1;
-      break;
     case IV_YUV_420P:
       [[fallthrough]];
     default:

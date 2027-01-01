@@ -78,33 +78,6 @@ void impeg2d_format_convert(dec_state_t *ps_dec,
                                     (ps_dec->u4_frm_buf_stride >> 1),
                                     (ps_dec->u4_frm_buf_stride >> 1));
     }
-    else if (IV_YUV_422ILE == ps_dec->i4_chromaFormat)
-    {
-        void    *pv_yuv422i;
-        UWORD32 u2_height,u2_width,u2_stride_y,u2_stride_u,u2_stride_v;
-        UWORD32 u2_stride_yuv422i;
-
-
-        pv_yuv422i          = (UWORD8 *)ps_disp_frm_buf->pv_y_buf + ((ps_dec->u2_vertical_size)*(ps_dec->u4_frm_buf_stride));
-        u2_height           = u4_num_rows;
-        u2_width            = ps_dec->u2_horizontal_size;
-        u2_stride_y         = ps_dec->u2_frame_width;
-        u2_stride_u         = u2_stride_y >> 1;
-        u2_stride_v         = u2_stride_u;
-        u2_stride_yuv422i   = (0 == ps_dec->u4_frm_buf_stride) ? ps_dec->u2_horizontal_size : ps_dec->u4_frm_buf_stride;
-
-        ps_dec->pf_fmt_conv_yuv420p_to_yuv422ile(pu1_src_y,
-            pu1_src_u,
-            pu1_src_v,
-            pv_yuv422i,
-            u2_width,
-            u2_height,
-            u2_stride_y,
-            u2_stride_u,
-            u2_stride_v,
-            u2_stride_yuv422i);
-
-    }
     else if((ps_dec->i4_chromaFormat == IV_YUV_420SP_UV) ||
             (ps_dec->i4_chromaFormat == IV_YUV_420SP_VU))
     {
