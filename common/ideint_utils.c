@@ -198,9 +198,12 @@ WORD32 ideint_weave_blk(UWORD8 *pu1_top,
         pu1_dst += dst_strd;
         pu1_top += src_strd;
 
-        memcpy(pu1_dst, pu1_bot, wd);
-        pu1_dst += dst_strd;
-        pu1_bot += src_strd;
+        if((j + 1) < ht)
+        {
+            memcpy(pu1_dst, pu1_bot, wd);
+            pu1_dst += dst_strd;
+            pu1_bot += src_strd;
+        }
     }
     return 0;
 }
@@ -296,8 +299,11 @@ void ideint_pad_blk(UWORD8 *pu1_top,
         memcpy(pu1_dst, pu1_src_top, num_cols);
         pu1_dst += (BLK_WD + 4);
 
-        memcpy(pu1_dst, pu1_src_bot, num_cols);
-        pu1_dst += (BLK_WD + 4);
+        if((i + 1) < num_rows)
+        {
+            memcpy(pu1_dst, pu1_src_bot, num_cols);
+            pu1_dst += (BLK_WD + 4);
+        }
 
         pu1_src_top += cur_strd;
         pu1_src_bot += cur_strd;
