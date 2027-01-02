@@ -3323,6 +3323,14 @@ IV_API_CALL_STATUS_T impeg2d_api_entity(iv_obj_t *ps_dechdl,
     {
         if(ps_dec_state->u1_flushfrm)
         {
+            ps_dec_state->ps_out_buf = &ps_dec_ip->s_ivd_video_decode_ip_t.s_out_buffer;
+            if(IV_SUCCESS != check_app_out_buf_size(ps_dec_state))
+            {
+                ps_dec_op->s_ivd_video_decode_op_t.u4_error_code =
+                    IVD_DISP_FRM_ZERO_OP_BUF_SIZE;
+                return IV_FAIL;
+            }
+
             if(ps_dec_state->aps_ref_pics[1] != NULL)
             {
                 impeg2_disp_mgr_add(&ps_dec_state->s_disp_mgr, ps_dec_state->aps_ref_pics[1], ps_dec_state->aps_ref_pics[1]->i4_buf_id);
