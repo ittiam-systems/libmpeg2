@@ -625,6 +625,13 @@ void impeg2d_fill_mem_rec(impeg2d_fill_mem_rec_ip_t *ps_ip,
 
         ps_mem_rec++;
         u1_no_rec++;
+
+        /* Deinterlacer context */
+        ps_mem_rec->u4_mem_alignment = 128;
+        ps_mem_rec->e_mem_type       = IV_EXTERNAL_CACHEABLE_PERSISTENT_MEM;
+        ps_mem_rec->u4_mem_size      = impeg2d_deint_ctxt_size();
+        ps_mem_rec++;
+        u1_no_rec++;
     }
 
 
@@ -695,12 +702,6 @@ void impeg2d_fill_mem_rec(impeg2d_fill_mem_rec_ip_t *ps_ip,
         u1_no_rec++;
 
     }
-
-    ps_mem_rec->u4_mem_alignment = 128;
-    ps_mem_rec->e_mem_type       = IV_EXTERNAL_CACHEABLE_PERSISTENT_MEM;
-    ps_mem_rec->u4_mem_size      = impeg2d_deint_ctxt_size();
-    ps_mem_rec++;
-    u1_no_rec++;
 
     ps_mem_rec->u4_mem_alignment = 128;
     ps_mem_rec->e_mem_type       = IV_EXTERNAL_CACHEABLE_PERSISTENT_MEM;
@@ -1921,6 +1922,11 @@ IV_API_CALL_STATUS_T impeg2d_api_init(iv_obj_t *ps_dechdl,
     u4_num_mem_rec++;
     ps_mem_rec++;
 
+    /* Deinterlacer context */
+    ps_dec_state->pv_deinterlacer_ctxt = ps_mem_rec->pv_base;
+    u4_num_mem_rec++;
+    ps_mem_rec++;
+
     }
 
 
@@ -2070,11 +2076,6 @@ IV_API_CALL_STATUS_T impeg2d_api_init(iv_obj_t *ps_dechdl,
     ps_dec_state->u1_flushfrm = 0;
     ps_dec_state->u1_flushcnt = 0;
     ps_dec_state->pv_jobq = impeg2_jobq_init(ps_dec_state->pv_jobq_buf, ps_dec_state->i4_jobq_buf_size);
-
-
-    ps_dec_state->pv_deinterlacer_ctxt = ps_mem_rec->pv_base;
-    u4_num_mem_rec++;
-    ps_mem_rec++;
 
     ps_dec_state->pu1_deint_fmt_buf = ps_mem_rec->pv_base;
     u4_num_mem_rec++;

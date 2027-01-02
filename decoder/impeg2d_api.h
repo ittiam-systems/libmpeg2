@@ -51,8 +51,8 @@
 
 #define THREADS_ACTIVE_MEM_RECORDS (2 * MAX_THREADS)
 
-#define NUM_MEM_RECORDS                 (4 * MAX_THREADS + NUM_INT_FRAME_BUFFERS + \
-                                         5 + 2 + 1 + THREADS_ACTIVE_MEM_RECORDS)
+#define NUM_MEM_RECORDS                 (5 * MAX_THREADS + NUM_INT_FRAME_BUFFERS + \
+                                         5 + 1 + 1 + THREADS_ACTIVE_MEM_RECORDS)
 
 
 #define SETBIT(a,i)   ((a) |= (1 << (i)))
