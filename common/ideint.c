@@ -179,6 +179,11 @@ IDEINT_ERROR_T ideint_process(void *pv_ctxt,
 
     ideint_init_function_ptr(ps_ctxt);
 
+    if((start_row < 0) || (start_row >= ps_out_frm->ai4_ht[0]) || (num_rows <= 0))
+    {
+        return IDEINT_ERROR_NONE;
+    }
+
     rows_remaining = ps_out_frm->ai4_ht[0] - start_row;
     num_rows = MIN(num_rows,
                                         rows_remaining);
