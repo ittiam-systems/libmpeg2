@@ -3330,6 +3330,10 @@ IV_API_CALL_STATUS_T impeg2d_api_entity(iv_obj_t *ps_dechdl,
                     IVD_DISP_FRM_ZERO_OP_BUF_SIZE;
                 return IV_FAIL;
             }
+            if(ps_dec_state->u4_frm_buf_stride < ps_dec_state->u2_horizontal_size)
+            {
+                ps_dec_state->u4_frm_buf_stride = ps_dec_state->u2_horizontal_size;
+            }
 
             if(ps_dec_state->aps_ref_pics[1] != NULL)
             {
@@ -3518,7 +3522,7 @@ IV_API_CALL_STATUS_T impeg2d_api_entity(iv_obj_t *ps_dechdl,
 
             ps_dec_op->s_ivd_video_decode_op_t.u4_progressive_frame_flag           = IV_PROGRESSIVE;
 
-            if (0 == ps_dec_state->u4_frm_buf_stride)
+            if (ps_dec_state->u4_frm_buf_stride < ps_dec_state->u2_horizontal_size)
             {
                 ps_dec_state->u4_frm_buf_stride = (ps_dec_state->u2_horizontal_size);
             }
