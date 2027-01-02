@@ -359,12 +359,10 @@ IDEINT_ERROR_T ideint_process(void *pv_ctxt,
                 {
                     pu1_dst = au1_dst;
                     dst_strd = BLK_WD;
-                    ideint_weave_blk(pu1_top, pu1_bot, pu1_dst, dst_strd,
-                                     cur_strd, blk_wd, blk_ht);
                 }
 
                 /* Weave the two fields unconditionally */
-                if(0 == ps_ctxt->s_params.i4_disable_weave)
+                if(input_boundary || (0 == ps_ctxt->s_params.i4_disable_weave))
                 {
                     ideint_weave_blk(pu1_top, pu1_bot, pu1_dst, dst_strd,
                                      cur_strd, blk_wd, blk_ht);
