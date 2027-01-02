@@ -18,6 +18,7 @@
  * Originally developed and contributed by Ittiam Systems Pvt. Ltd, Bangalore
  */
 
+#include <fuzzer/FuzzedDataProvider.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -25,6 +26,7 @@
 #include <string.h>
 #include <algorithm>
 #include <memory>
+#include <vector>
 
 #include "iv_datatypedef.h"
 #include "iv.h"
@@ -34,7 +36,6 @@
 #define ALIGN2(x) ((((x) + 1) >> 1) << 1)
 #define MAX_FRAME_WIDTH 3840
 #define MAX_FRAME_HEIGHT 2160
-#define NELEMENTS(x) (sizeof(x) / sizeof(x[0]))
 #define ivd_api_function impeg2d_api_function
 const IV_COLOR_FORMAT_T supportedColorFormats[] = {IV_YUV_420P, IV_YUV_420SP_UV,
                                                    IV_YUV_420SP_VU};
@@ -46,22 +47,13 @@ const IVD_ARCH_T supportedArchitectures[] = {
     ARCH_ARM_NONEON,  ARCH_ARM_A9Q,   ARCH_ARM_NEONINTR, ARCH_ARMV8_GENERIC,
     ARCH_X86_GENERIC, ARCH_X86_SSSE3, ARCH_X86_SSE42};
 
-enum {
-  OFFSET_COLOR_FORMAT = 6,
-  OFFSET_NUM_CORES,
-  OFFSET_ARCH,
-  /* Should be the last entry */
-  OFFSET_MAX,
-};
-
 const static int kMaxNumDecodeCalls = 100;
-const static int kSupportedColorFormats = NELEMENTS(supportedColorFormats);
-const static int kSupportedArchitectures = NELEMENTS(supportedArchitectures);
-const static int kMaxCores = 4;
+const static uint32_t kMaxCores = 4;
 
 class Codec {
  public:
-  Codec(IV_COLOR_FORMAT_T colorFormat, size_t numCores);
+  Codec(IV_COLOR_FORMAT_T colorFormat, size_t numCores, uint32_t deinterlace,
+        uint32_t keepThreadsActive);
   ~Codec();
 
   void createCodec();
@@ -88,14 +80,16 @@ class Codec {
   iv_mem_rec_t *mMemRecords;
 };
 
-Codec::Codec(IV_COLOR_FORMAT_T colorFormat, size_t numCores) {
+Codec::Codec(IV_COLOR_FORMAT_T colorFormat, size_t numCores,
+             uint32_t deinterlace, uint32_t keepThreadsActive) {
   mColorFormat = colorFormat;
   mNumCores = numCores;
   mCodec = nullptr;
   mWidth = 0;
   mHeight = 0;
-  mDeinterlace = 1;
-  mKeepThreadsActive = 1;
+  mDeinterlace = deinterlace;
+  mKeepThreadsActive = keepThreadsActive;
+  mMemRecords = nullptr;
   memset(&mOutBufHandle, 0, sizeof(mOutBufHandle));
 }
 
@@ -196,6 +190,9 @@ void Codec::createCodec() {
 }
 
 void Codec::deleteCodec() {
+  if (!mCodec) {
+    return;
+  }
   IV_API_CALL_STATUS_T ret;
   iv_retrieve_mem_rec_ip_t retrieve_ip;
   iv_retrieve_mem_rec_op_t retrieve_op;
@@ -415,37 +412,42 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   if (size < 1) {
     return 0;
   }
-  size_t colorFormatOfst = std::min((size_t)OFFSET_COLOR_FORMAT, size - 1);
-  size_t numCoresOfst = std::min((size_t)OFFSET_NUM_CORES, size - 1);
-  size_t architectureOfst = std::min((size_t)OFFSET_ARCH, size - 1);
-  size_t architectureIdx = data[architectureOfst] % kSupportedArchitectures;
-  IVD_ARCH_T arch = (IVD_ARCH_T)supportedArchitectures[architectureIdx];
-  size_t colorFormatIdx = data[colorFormatOfst] % kSupportedColorFormats;
-  IV_COLOR_FORMAT_T colorFormat =
-      (IV_COLOR_FORMAT_T)(supportedColorFormats[colorFormatIdx]);
-  uint32_t numCores = (data[numCoresOfst] % kMaxCores) + 1;
+
+  FuzzedDataProvider fdp(data, size);
+  IV_COLOR_FORMAT_T colorFormat = fdp.PickValueInArray(supportedColorFormats);
+  IVD_ARCH_T arch = fdp.PickValueInArray(supportedArchitectures);
+  uint32_t numCores = fdp.ConsumeIntegralInRange<uint32_t>(1, kMaxCores);
+  uint32_t deinterlace = fdp.ConsumeBool() ? 1 : 0;
+  uint32_t keepThreadsActive = fdp.ConsumeBool() ? 1 : 0;
+
+  std::vector<uint8_t> bitstream = fdp.ConsumeRemainingBytes<uint8_t>();
+  if (bitstream.empty()) {
+    return 0;
+  }
+
+  const uint8_t *buf = bitstream.data();
+  size_t remaining = bitstream.size();
   size_t numDecodeCalls = 0;
-  Codec *codec = new Codec(colorFormat, numCores);
-  codec->createCodec();
-  codec->setArchitecture(arch);
-  codec->setCores();
-  codec->decodeHeader(data, size);
-  codec->setParams(IVD_DECODE_FRAME);
-  codec->allocFrame();
 
-  while (size > 0 && numDecodeCalls < kMaxNumDecodeCalls) {
-    IV_API_CALL_STATUS_T ret;
-    size_t bytesConsumed;
-    ret = codec->decodeFrame(data, size, &bytesConsumed);
+  Codec codec(colorFormat, numCores, deinterlace, keepThreadsActive);
+  codec.createCodec();
+  codec.setArchitecture(arch);
+  codec.setCores();
+  codec.decodeHeader(buf, remaining);
+  codec.setParams(IVD_DECODE_FRAME);
+  codec.allocFrame();
 
-    bytesConsumed = std::min(size, bytesConsumed);
-    data += bytesConsumed;
-    size -= bytesConsumed;
+  while (remaining > 0 && numDecodeCalls < kMaxNumDecodeCalls) {
+    size_t bytesConsumed = 0;
+    codec.decodeFrame(buf, remaining, &bytesConsumed);
+
+    bytesConsumed = std::min(remaining, bytesConsumed);
+    buf += bytesConsumed;
+    remaining -= bytesConsumed;
     numDecodeCalls++;
   }
 
-  codec->freeFrame();
-  codec->deleteCodec();
-  delete codec;
+  codec.freeFrame();
+  codec.deleteCodec();
   return 0;
 }
