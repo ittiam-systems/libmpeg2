@@ -251,6 +251,11 @@ WORD32 impeg2d_deinterlace(dec_state_t *ps_dec,
     impeg2d_get_pic(&s_dst_frm, pu1_dst_y, pu1_dst_u, pu1_dst_v,
                     ps_dec->u2_horizontal_size, ps_dec->u2_vertical_size,
                     ps_dec->u4_frm_buf_stride);
+    if(IV_YUV_420P != ps_dec->i4_chromaFormat)
+    {
+        s_dst_frm.ai4_strd[1] = ps_dec->u2_frame_width >> 1;
+        s_dst_frm.ai4_strd[2] = ps_dec->u2_frame_width >> 1;
+    }
 
 
     ret = ideint_process(ps_dec->pv_deinterlacer_ctxt, &as_inp_flds[0],
